@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compact Full-Screen Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F3F4F6; color: #1a1a1a; overflow: hidden; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const CollapsibleNav = ({ title, icon: Icon, children, defaultOpen = true }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+            return (
+                <div className="mb-0.5">
+                    <button onClick={() => setIsOpen(!isOpen)} className="w-full flex items-center justify-between p-2 text-gray-500 hover:bg-gray-100 rounded-xl transition-all">
+                        <div className="flex items-center gap-2">
+                            <i data-lucide={Icon} className="w-3.5 h-3.5"></i>
+                            <span className="text-[11px] font-bold">{title}</span>
+                        </div>
+                        <i data-lucide="chevron-down" className={`w-3 h-3 transition-transform ${isOpen ? '' : '-rotate-90'}`}></i>
+                    </button>
+                    {isOpen && <div className="ml-5 mt-0.5 space-y-0.5 border-l border-gray-200 pl-3">{children}</div>}
+                </div>
+            );
+        };
+
+        const NavItem = ({ label, badge, active }) => (
+            <div className={`text-[10px] py-1 px-2 rounded-lg cursor-pointer flex justify-between items-center ${active ? 'text-black font-bold bg-white shadow-sm border border-gray-100' : 'text-gray-400 hover:text-gray-600'}`}>
+                {label}
+                {badge && <span className="bg-rose-500 text-white text-[8px] px-1 py-0.5 rounded-full">{badge}</span>}
+            </div>
+        );
+
+        const KPICard = ({ label, pillValue, trend, trendIcon, isHighlighted }) => (
+            <div className={`p-3 rounded-2xl flex-1 min-w-0 flex flex-col items-center justify-between border ${isHighlighted ? 'border-rose-400' : 'border-gray-100'} bg-white`}>
+                <p className="text-[10px] font-bold text-gray-800 mb-1">{label}</p>
+                <div className={`px-2 py-0.5 rounded-full text-[10px] font-bold mb-1 ${isHighlighted ? 'bg-rose-500 text-white' : 'bg-gray-200 text-gray-400'}`}>
+                    {pillValue}
+                </div>
+                <div className="flex items-center gap-1 text-[9px] font-bold text-gray-800">
+                    <i data-lucide={trendIcon} className="w-2.5 h-2.5"></i>
+                    {trend}
+                </div>
+            </div>
+        );
+
+        const UserRevenueBar = ({ name, amount, percentage, color }) => (
+            <div className="flex items-center justify-between bg-white px-3 py-1.5 rounded-full border border-gray-100 shadow-sm min-w-[160px]">
+                <div className="flex items-center gap-2">
+                    <div className={`w-5 h-5 rounded-full ${color} border-2 border-white shadow-sm flex items-center justify-center text-[7px] text-white font-bold`}>{name[0]}</div>
+                    <span className="text-[10px] font-bold text-gray-700">${amount}</span>
+                </div>
+                <span className="text-[9px] text-gray-400 font-bold">{percentage}%</span>
+            </div>
+        );
+
+        const App = () => {
+            useEffect(() => { lucide.createIcons(); }, []);
+			
+			const [currentTime, setCurrentTime] = useState("");
+
+			useEffect(() => {
+				const updateDateTime = () => {
+					const now = new Date();
+					// Options for: Dec 29, 2025 • 10:41 PM
+					const formatted = now.toLocaleString('en-US', {
+						month: 'short',
+						day: 'numeric',
+						year: 'numeric',
+						hour: 'numeric',
+						minute: '2-digit',
+						hour12: true
+					}).replace(',', ' •');
+					
+					setCurrentTime(formatted);
+				};
+			
+				updateDateTime();
+				const timer = setInterval(updateDateTime, 1000); // Update every second
+				return () => clearInterval(timer);
+			}, []);
+
+            return (
+                <div className="flex h-screen overflow-hidden">
+                    {/* LEFT COLUMN: SIDEBAR WITH DROPDOWNS */}
+                    <aside className="w-64 bg-white border-r border-gray-100 p-6 flex flex-col no-scrollbar overflow-y-auto">
+                        <div className="flex items-center gap-2 mb-10">
+                            <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center text-white font-bold italic text-sm">C</div>
+                            <span className="text-lg font-black tracking-tighter">Codename.com</span>
+                            <i data-lucide="chevron-down" className="w-3 h-3 text-gray-400"></i>
+                        </div>
+
+                        <nav className="flex-1 space-y-4">
+                            <div className="space-y-1">
+                                <div className="flex items-center gap-3 p-2.5 text-gray-400 hover:text-black cursor-pointer"><i data-lucide="star" className="w-4 h-4"></i><span className="text-xs font-bold">Starred</span></div>
+                                <div className="flex items-center gap-3 p-2.5 text-gray-400 hover:text-black cursor-pointer"><i data-lucide="history" className="w-4 h-4"></i><span className="text-xs font-bold">Recent</span></div>
+                            </div>
+                            
+                            <CollapsibleNav title="Dashboard" icon="layout-dashboard">
+                                <NavItem label="Codename" />
+                                <NavItem label="Shared with me" badge="2" />
+                                <NavItem label="Cargo2go" />
+                            </CollapsibleNav>
+
+                            <CollapsibleNav title="Reports" icon="file-text">
+                                <NavItem label="Emails received" />
+                                <NavItem label="New report" active={true} />
+                                <NavItem label="Analytics" badge="7" />
+                            </CollapsibleNav>
+
+                            <div className="flex items-center gap-3 p-2.5 text-gray-400 hover:text-black cursor-pointer mt-4">
+                                <i data-lucide="folder-cog" className="w-4 h-4"></i>
+                                <span className="text-xs font-bold">Manage folders</span>
+                            </div>
+                        </nav>
+                        
+                        <div className="pt-6 border-t border-gray-100 space-y-4">
+                            <div className="flex items-center gap-3 p-2.5 text-gray-400 hover:text-black cursor-pointer"><i data-lucide="message-square" className="w-4 h-4"></i><span className="text-xs font-bold">Support</span></div>
+                            <div className="flex items-center gap-3 p-2.5 text-gray-400 hover:text-black cursor-pointer"><i data-lucide="settings" className="w-4 h-4"></i><span className="text-xs font-bold">Settings</span></div>
+                        </div>
+                    </aside>
+
+                    {/* MAIN CONTENT */}
+                    <main className="flex-1 p-5 bg-[#F8F9FB] flex flex-col min-w-0 h-screen">
+                        <header className="flex justify-between items-center mb-4 shrink-0">
+                            <div className="relative w-64">
+                                <i data-lucide="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 w-3.5 h-3.5"></i>
+                                <input type="text" placeholder="Try searching 'insights'" className="w-full pl-9 pr-3 py-1.5 bg-white rounded-full border border-gray-100 shadow-sm outline-none text-[10px]" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-3 bg-white px-3 py-1 rounded-full border border-gray-100 shadow-sm mr-1">
+                                    <div className="flex items-center gap-2 border-r pr-2">
+                                        <div className="w-6 h-3 bg-gray-900 rounded-full relative"><div className="absolute right-0.5 top-0.5 w-2 h-2 bg-white rounded-full"></div></div>
+                                        <span className="text-[9px] font-bold text-gray-400">Timeframe</span>
+                                    </div>
+									<span className="text-[9px] font-bold">{currentTime}</span>                                    							
+                                </div>
+								<button className="p-2 bg-white rounded-full border border-gray-100 shadow-sm"><i data-lucide="sliders-horizontal" className="w-4 h-4 text-gray-400"></i></button>
+                                <button className="p-2 bg-white rounded-full border border-gray-100 shadow-sm"><i data-lucide="download" className="w-4 h-4 text-gray-400"></i></button>                                                           
+                                <button className="bg-rose-500 text-white p-1.5 rounded-full shadow-lg"><i data-lucide="plus" className="w-4 h-4"></i></button>
+                            </div>
+                        </header>
+
+                        {/* DASHBOARD CARD - This is the main scaling area */}
+                        <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-50 flex-1 flex flex-col min-h-0">
+                            <div className="flex justify-between items-start mb-6 shrink-0">
+                                <div className="max-w-[30%]">
+                                    <h1 className="text-xl font-black text-gray-200 mb-2">New report</h1>
+                                    <p className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1">Revenue</p>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="text-3xl font-black tracking-tighter text-slate-900">$528,976<span className="text-gray-200">.82</span></span>
+                                        <div className="flex gap-1">
+                                            <span className="bg-rose-100 text-rose-600 px-2 py-0.5 rounded-full text-[8px] font-black">↑ 7.9%</span>
+                                            <span className="bg-rose-500 text-white px-2 py-0.5 rounded-full text-[8px] font-black">$27k</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* KPI GRID - FLEX TO PREVENT OVERFLOW */}
+                                <div className="flex flex-1 gap-2 ml-4 overflow-hidden">
+                                    <div className="p-3 border border-gray-100 rounded-2xl flex-1 bg-white min-w-0">
+                                        <p className="text-[9px] text-gray-400 font-bold uppercase">Top sales</p>
+                                        <p className="text-xl font-black">72</p>
+                                        <div className="flex items-center gap-1 mt-1 text-gray-700 font-bold text-[9px]">
+                                            <div className="w-3.5 h-3.5 rounded-full bg-blue-400"></div> Mikasa
+                                        </div>
+                                    </div>
+
+                                    <div className="p-3 bg-black text-white rounded-2xl flex-1 min-w-0 relative">
+                                        <p className="text-[9px] opacity-40 font-bold uppercase">Best deal</p>
+                                        <p className="text-xl font-black">$42,300</p>
+                                        <p className="text-[9px] opacity-70 font-bold uppercase mt-1">Rolf Inc.</p>
+                                    </div>
+
+                                    <KPICard label="Deals" pillValue="256" trend="5" trendIcon="chevron-down" />
+                                    <KPICard label="Value" pillValue="528k" trend="7.9%" trendIcon="chevron-up" isHighlighted={true} />
+                                    <KPICard label="Win rate" pillValue="44%" trend="1.2%" trendIcon="chevron-up" />
+                                </div>
+                            </div>
+
+                            {/* REVENUE STRIP */}
+                            <div className="flex gap-2 overflow-x-auto no-scrollbar py-2 shrink-0 border-t border-gray-50">
+                                <UserRevenueBar name="Armin A." amount="209,633" percentage="39" color="bg-orange-400" />
+                                <UserRevenueBar name="Mikasa A." amount="156,841" percentage="29" color="bg-blue-400" />
+                                <UserRevenueBar name="Eren Y." amount="117,115" percentage="22" color="bg-rose-400" />
+                                <button className="px-4 py-1.5 bg-black text-white rounded-full text-[10px] font-black shrink-0">Details</button>
+                            </div>
+                            
+                            
+							<div className="flex-1 grid grid-cols-12 gap-4 min-h-0 overflow-hidden">
+                                {/* LEFT: REFERRER CATEGORY */}
+                                <div className="col-span-4 flex flex-col gap-4 min-h-0">
+                                    <div className="bg-gray-50 rounded-2xl p-4 flex-1 border border-gray-100 overflow-hidden flex flex-col">
+                                        <div className="flex justify-between items-center mb-4">
+                                            <div className="flex items-center gap-2"><i data-lucide="bar-chart-2" className="w-4 h-4"></i><span className="text-[10px] font-bold">Referrer Category</span></div>
+                                            <button className="text-[9px] bg-white border px-2 py-1 rounded-lg flex items-center gap-1 font-bold">Filters <i data-lucide="chevron-down" className="w-3 h-3"></i></button>
+                                        </div>
+                                        <div className="space-y-3 flex-1 overflow-y-auto no-scrollbar">
+                                            {/* Bar Row Example */}
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2 shrink-0"><div className="w-2 h-2 rounded-full bg-rose-500"></div><span className="text-[10px] font-bold">Dribbble</span></div>
+                                                <div className="flex-1 mx-3 bg-gray-200 h-1.5 rounded-full overflow-hidden"><div className="bg-rose-500 h-full w-[43%]"></div></div>
+                                                <span className="text-[10px] font-bold text-gray-400 shrink-0">$227k 43%</span>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <div className="flex items-center gap-2 shrink-0"><div className="w-2 h-2 rounded-full bg-orange-400"></div><span className="text-[10px] font-bold">Instagram</span></div>
+                                                <div className="flex-1 mx-3 bg-gray-200 h-1.5 rounded-full overflow-hidden"><div className="bg-orange-400 h-full w-[27%]"></div></div>
+                                                <span className="text-[10px] font-bold text-gray-400 shrink-0">$142k 27%</span>
+                                            </div>
+                                        </div>										
+									</div>
+                                    
+                                    <div className="bg-white border border-gray-100 rounded-2xl p-4 shrink-0">
+                                        <div className="flex justify-between items-center mb-2">
+                                            <div className="flex items-center gap-2 text-rose-500"><i data-lucide="dribbble" className="w-4 h-4"></i><span className="text-[10px] font-black uppercase">Platform Value</span></div>
+                                            <div className="flex bg-black p-0.5 rounded-lg">
+                                                <button className="text-[8px] text-white px-2 py-1 bg-gray-800 rounded-md font-bold">Revenue</button>
+                                                <button className="text-[8px] text-gray-400 px-2 py-1 font-bold">Leads</button>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-end gap-1 h-12">
+                                            <div className="flex-1 bg-rose-500 rounded-t-sm h-[40%]"></div>
+                                            <div className="flex-1 bg-gray-100 rounded-t-sm h-[80%] border-x-4 border-white"></div>
+                                            <div className="flex-1 bg-gray-100 rounded-t-sm h-[60%] border-x-4 border-white"></div>
+                                        </div>
+                                    </div>
+                                
+								</div>
+
+                                {/* RIGHT: SALES TABLE */}
+                                <div className="col-span-8 bg-gray-50 rounded-3xl p-5 border border-gray-100 flex flex-col overflow-hidden">
+                                    <div className="flex justify-between items-center mb-4 shrink-0">
+                                        <div className="grid grid-cols-5 w-full text-[9px] font-bold text-gray-400 uppercase tracking-tighter">
+                                            <span>Sales</span><span>Revenue</span><span>Leads</span><span>KPI</span><span>W/L</span>
+                                        </div>
+                                    </div>
+									{/* Mikasa Active Row */}
+                                    <div className="bg-white p-3 rounded-2xl border border-rose-100 shadow-sm mb-4 relative">
+                                        <div className="grid grid-cols-5 items-center">
+                                            <div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-blue-400"></div><span className="text-[11px] font-black">Mikasa A.</span></div>
+                                            <span className="text-[11px] font-bold">$156,841</span>
+                                            <div className="flex gap-1 items-center"><span className="bg-black text-white rounded-full px-2 py-0.5 text-[8px]">54</span><span className="text-[10px] text-gray-400">103</span></div>
+                                            <span className="text-[11px] font-bold">0.89</span>
+                                            <div className="flex gap-1 items-center"><span className="text-[10px] font-bold">39%</span><span className="bg-black text-white rounded-full px-2 py-0.5 text-[8px]">21</span></div>
+                                        </div>
+                                        <div className="absolute right-[-8px] top-1/2 -translate-y-1/2 bg-rose-500 rounded-full p-1"><i data-lucide="chevron-up" className="w-3 h-3 text-white"></i></div>
+                                    </div>
+                                    {/* Armin Active Row */}
+                                    <div className="bg-white p-3 rounded-2xl border border-rose-100 shadow-sm mb-4 relative">
+                                        <div className="grid grid-cols-5 items-center">
+                                            <div className="flex items-center gap-2"><div className="w-6 h-6 rounded-full bg-blue-400"></div><span className="text-[11px] font-black">Armin A.</span></div>
+                                            <span className="text-[11px] font-bold">$221,841</span>
+                                            <div className="flex gap-1 items-center"><span className="bg-black text-white rounded-full px-2 py-0.5 text-[8px]">41</span><span className="text-[10px] text-gray-400">118</span></div>
+                                            <span className="text-[11px] font-bold">0.90</span>
+                                            <div className="flex gap-1 items-center"><span className="text-[10px] font-bold">31%</span><span className="bg-black text-white rounded-full px-2 py-0.5 text-[8px]">12</span></div>
+                                        </div>
+                                        <div className="absolute right-[-8px] top-1/2 -translate-y-1/2 bg-rose-500 rounded-full p-1"><i data-lucide="chevron-up" className="w-3 h-3 text-white"></i></div>
+                                    </div>
+									<div className="flex gap-2 mb-4">
+                                        <span className="bg-white text-[9px] font-bold px-3 py-1 rounded-full shadow-sm">Top sales 💪</span>
+                                        <span className="bg-white text-[9px] font-bold px-3 py-1 rounded-full shadow-sm">Sales streak 🔥</span>
+										<span className="bg-white text-[9px] font-bold px-3 py-1 rounded-full shadow-sm">Top Review </span>
+                                    </div>
+
+                                    {/* Work with platforms */}
+                                    <div className="grid grid-cols-2 gap-3 mb-4">
+                                        <div className="bg-white p-4 rounded-2xl shadow-sm">
+                                            <div className="flex items-center gap-2 mb-4"><i data-lucide="dribbble" className="w-4 h-4 text-rose-500"></i><span className="text-[10px] font-bold">Dribbble</span></div>
+                                            <div className="flex items-end gap-2">
+                                                <span className="text-xl font-black">45.3%</span>
+                                                <span className="text-lg text-gray-300 font-bold">$71,048</span>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2">
+                                            <div className="bg-white p-3 rounded-2xl shadow-sm">
+                                                <div className="flex items-center gap-2 text-[9px] font-bold mb-1"><i data-lucide="instagram" className="w-3 h-3 text-orange-400"></i> Instagram</div>
+                                                <span className="text-[11px] font-black">28.1% <span className="text-gray-300">$44,072</span></span>
+                                            </div>
+                                            <div className="bg-white p-3 rounded-2xl shadow-sm">
+                                                <div className="flex items-center gap-2 text-[9px] font-bold mb-1"><i data-lucide="chrome" className="w-3 h-3 text-blue-500"></i> Google</div>
+                                                <span className="text-[11px] font-black">14.1% <span className="text-gray-300">$22,114</span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Sales dynamic line chart */}
+									<div className="bg-white p-4 rounded-2xl shadow-sm flex-1 flex flex-col">
+										<div className="flex justify-between items-center mb-2">
+											<div className="flex items-center gap-2">
+												<span className="text-[10px] font-black">Sales dynamic</span>
+												<span className="bg-green-100 text-green-600 px-1.5 py-0.5 rounded text-[8px] font-bold">↑ 12%</span>
+											</div>
+											<i data-lucide="arrow-up-right" className="w-3 h-3 text-gray-400"></i>
+										</div>
+										<div className="flex-1 relative mt-2 flex flex-col justify-between">
+											{/* SVG Graph Area */}
+											<div className="relative h-24 w-full">
+												<svg className="w-full h-full" viewBox="0 0 400 100" preserveAspectRatio="none">
+													{/* Background Grid Lines (Optional for depth) */}
+													<line x1="0" y1="20" x2="400" y2="20" stroke="#F3F4F6" strokeWidth="1" />
+													<line x1="0" y1="50" x2="400" y2="50" stroke="#F3F4F6" strokeWidth="1" />
+													<line x1="0" y1="80" x2="400" y2="80" stroke="#F3F4F6" strokeWidth="1" />
+													
+													{/* Dashed Secondary Line */}
+													<path 
+														d="M0,80 Q50,90 100,70 T200,60 T300,80 T400,50" 
+														fill="none" 
+														stroke="#FDA4AF" 
+														strokeWidth="1.5" 
+														strokeDasharray="4 2" 
+														opacity="0.6"
+													/>
+													
+													{/* Main Solid Line */}
+													<path 
+														d="M0,85 C30,85 60,95 100,80 C140,65 180,85 220,75 C260,65 300,90 340,70 C370,55 400,60 400,60" 
+														fill="none" 
+														stroke="#F43F5E" 
+														strokeWidth="2.5" 
+														strokeLinecap="round"
+													/>
+													
+													{/* Active Data Points */}
+													<circle cx="100" cy="80" r="3" fill="#F43F5E" stroke="white" strokeWidth="1" />
+													<circle cx="340" cy="70" r="3" fill="#F43F5E" stroke="white" strokeWidth="1" />
+												</svg>
+												
+												{/* Bottom Color/Platform Track (as seen in image) */}
+												<div className="absolute bottom-0 w-full h-1 bg-gradient-to-r from-orange-200 via-green-200 to-blue-200 rounded-full flex items-center">
+													{/* Platform Markers on the track */}
+													<div className="absolute left-[25%] -top-1.5 w-4 h-4 bg-white rounded-full border shadow-sm flex items-center justify-center">
+														<i data-lucide="be" className="w-2 h-2 text-blue-600"></i>
+													</div>
+													<div className="absolute left-[60%] -top-1.5 w-4 h-4 bg-white rounded-full border shadow-sm flex items-center justify-center">
+														<i data-lucide="instagram" className="w-2 h-2 text-orange-500"></i>
+													</div>
+													<div className="absolute left-[85%] -top-1.5 w-4 h-4 bg-white rounded-full border shadow-sm flex items-center justify-center">
+														<i data-lucide="star" className="w-2 h-2 text-blue-400"></i>
+													</div>
+												</div>
+											</div>
+									
+											{/* X-Axis Labels */}
+											<div className="flex justify-between text-[8px] font-bold text-gray-300 pt-2 uppercase tracking-tighter">
+												<span>W 1</span><span>W 3</span><span>W 5</span><span>W 7</span><span>W 9</span><span>W 11</span>
+											</div>
+										</div>
+									</div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
